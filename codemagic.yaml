@@ -7,7 +7,8 @@ workflows:
     scripts:
       - unzip -o CadrePhoto.zip
       - brew install xcodegen && xcodegen
-      - xcodebuild -project CadrePhoto.xcodeproj -scheme CadrePhoto -configuration Release -sdk iphoneos -derivedDataPath out CODE_SIGNING_ALLOWED=NO build
+      - xcodebuild -project CadrePhoto.xcodeproj -scheme CadrePhoto -configuration Release -sdk iphoneos -derivedDataPath out CODE_SIGNING_ALLOWED=NO build > log.txt 2>&1 || { grep -A3 "error:" log.txt > erreurs.txt; tail -n 30 log.txt >> erreurs.txt; cat erreurs.txt; exit 1; }
       - mkdir Payload && cp -r out/Build/Products/Release-iphoneos/CadrePhoto.app Payload/ && zip -qr CadrePhoto.ipa Payload
     artifacts:
       - CadrePhoto.ipa
+      - erreurs.txt
