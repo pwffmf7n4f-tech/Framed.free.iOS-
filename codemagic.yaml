@@ -1,0 +1,13 @@
+workflows:
+  ipa:
+    name: IPA
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - unzip -o CadrePhoto.zip
+      - brew install xcodegen && xcodegen
+      - xcodebuild -project CadrePhoto.xcodeproj -scheme CadrePhoto -configuration Release -sdk iphoneos -derivedDataPath out CODE_SIGNING_ALLOWED=NO build
+      - mkdir Payload && cp -r out/Build/Products/Release-iphoneos/CadrePhoto.app Payload/ && zip -qr CadrePhoto.ipa Payload
+    artifacts:
+      - CadrePhoto.ipa
